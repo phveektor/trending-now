@@ -1,0 +1,208 @@
+/**
+ * Trending Now Widget Premium Styles
+ * 
+ * @package Trending_Now
+ */
+
+.trending-now-container {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    position: relative;
+    /* Optional fallback */
+    background-color: #1a1b1e;
+    color: #e2e8f0;
+}
+
+/* Tab Buttons */
+.trending-now-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 6px;
+}
+
+.trending-now-tab {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.trending-now-tab:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.trending-now-tab.active {
+    background: var(--tn-accent, #c41e3a);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Content Panels */
+.trending-now-content {
+    position: relative;
+    min-height: 200px;
+}
+
+.trending-now-panel[hidden],
+.trending-now-panel {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.trending-now-panel.active {
+    display: block;
+    opacity: 1;
+}
+
+/* Loading Skeleton */
+.trending-now-skeleton {
+    display: none;
+    animation: tnPulse 1.5s infinite;
+}
+.trending-now-skeleton.active {
+    display: block;
+}
+.tn-skel-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+}
+.tn-skel-thumb {
+    width: 60px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+}
+.tn-skel-text {
+    flex: 1;
+}
+.tn-skel-line {
+    height: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    margin-bottom: 6px;
+}
+.tn-skel-line.short {
+    width: 60%;
+}
+@keyframes tnPulse {
+    0% { opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { opacity: 0.5; }
+}
+
+/* Post List */
+.trending-now-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: tn-counter;
+}
+
+.trending-now-item {
+    counter-increment: tn-counter;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: transform 0.2s ease;
+}
+
+.trending-now-item:last-child {
+    border-bottom: none;
+}
+
+.trending-now-item:hover {
+    transform: translateX(4px);
+}
+
+.trending-now-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Number Badges */
+.tn-badge {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--tn-accent, #c41e3a);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 50%;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.trending-now-item:hover .tn-badge {
+    background: var(--tn-accent, #c41e3a);
+    color: #fff;
+    border-color: var(--tn-accent, #c41e3a);
+    box-shadow: 0 0 10px var(--tn-accent, #c41e3a);
+}
+
+.tn-badge::before {
+    content: counter(tn-counter);
+}
+
+.trending-now-thumbnail {
+    flex-shrink: 0;
+    width: 64px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+
+.trending-now-item:hover .trending-now-thumbnail {
+    transform: scale(1.05);
+}
+
+.trending-now-title {
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #f1f5f9;
+    font-weight: 500;
+    transition: color 0.2s ease;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.trending-now-link:hover .trending-now-title {
+    color: var(--tn-accent, #c41e3a);
+}
+
+/* Empty State */
+.trending-now-empty {
+    padding: 30px 20px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+}
