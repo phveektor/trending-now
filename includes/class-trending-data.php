@@ -33,6 +33,7 @@ class Trending_Data
     private const LOCK_TTL         = 15;
     private const BACKOFF_TTL      = 120;
     private const HTTP_TIMEOUT     = 6;
+    public const VALID_POST_AGES   = [0, 7, 14, 30, 90, 180, 365];
 
     /**
      * Last fetch error message for diagnostics/admin probe.
@@ -54,6 +55,35 @@ class Trending_Data
     public static function get_active_source(): string
     {
         return self::sanitize_source((string) get_option('trending_now_source', 'jetpack'));
+    }
+
+    /**
+     * Get configured max post age in days (0 = all time).
+     */
+    public static function get_max_post_age(): int
+    {
+        $raw = absint(get_option('trending_now_max_post_age', 0));
+        return in_array($raw, self::VALID_POST_AGES, true) ? $raw : 0;
+    }
+
+    /**
+     * Check whether a post falls inside the configured max post age window.
+     */
+    private function is_within_max_age(int $post_id, int $max_age_days): bool
+    {
+        if ($max_age_days <= 0) {
+            return true;
+        }
+        $published_ts = (int) get_post_time('U', true, $post_id);
+        if ($published_ts <= 0) {
+            return false;
+        }
+        return $published_ts >= (time() - ($max_age_days * DAY_IN_SECONDS));
+    }
+
+    private function get_fetch_limit(): int
+    {
+        return self::get_max_post_age() > 0 ? 100 : 60;
     }
 
     /**
@@ -266,12 +296,13 @@ class Trending_Data
 
         $stats = new \Automattic\Jetpack\Stats\WPCOM_Stats();
         $days  = ('7d' === $period) ? 7 : 1;
+        $max   = $this->get_fetch_limit();
 
         $posts = $this->extract_jetpack_posts(
             $stats->get_top_posts([
                 'period'    => 'day',
                 'num'       => $days,
-                'max'       => 60,
+                'max'       => $max,
                 'summarize' => 1,
             ])
         );
@@ -285,7 +316,7 @@ class Trending_Data
                 $stats->get_top_posts([
                     'period'    => 'day',
                     'num'       => 2,
-                    'max'       => 60,
+                    'max'       => $max,
                     'summarize' => 1,
                 ])
             );
@@ -310,8 +341,9 @@ class Trending_Data
             return [];
         }
 
-        $filtered = [];
-        $seen_ids = [];
+        $filtered     = [];
+        $seen_ids     = [];
+        $max_age_days = self::get_max_post_age();
 
         foreach ($raw_items as $item) {
             if (!is_array($item)) {
@@ -328,6 +360,10 @@ class Trending_Data
             }
 
             if ('publish' !== get_post_status($post_id) || 'post' !== get_post_type($post_id)) {
+                continue;
+            }
+
+            if (!$this->is_within_max_age($post_id, $max_age_days)) {
                 continue;
             }
 
@@ -426,7 +462,7 @@ class Trending_Data
             'sitekey' => $site_key,
             'type'    => 'pages',
             'date'    => $date_range,
-            'limit'   => 60,
+            'limit'   => $this->get_fetch_limit(),
             'output'  => 'json',
         ], 'https://api.clicky.com/api/stats/4');
 
@@ -585,7 +621,7 @@ class Trending_Data
                 'dimensions' => [['name' => 'pagePath']],
                 'metrics'    => [['name' => 'screenPageViews']],
                 'orderby'    => [['metric' => ['metricName' => 'screenPageViews'], 'desc' => true]],
-                'limit'      => 60,
+                'limit'      => $this->get_fetch_limit(),
             ]);
 
             if (is_wp_error($report)) {
@@ -713,7 +749,7 @@ class Trending_Data
                     'desc'   => true,
                 ],
             ],
-            'limit' => 60,
+            'limit' => $this->get_fetch_limit(),
         ]);
 
         $response = wp_safe_remote_post($endpoint, [
@@ -844,8 +880,9 @@ class Trending_Data
      */
     private function map_urls_to_posts(array $url_views): array
     {
-        $site_host = strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST));
-        $agg       = [];
+        $site_host    = strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST));
+        $agg          = [];
+        $max_age_days = self::get_max_post_age();
 
         foreach ($url_views as $row) {
             $raw_url = $row['url'];
@@ -871,6 +908,10 @@ class Trending_Data
             }
 
             if ($post_id <= 0 || 'post' !== get_post_type($post_id) || 'publish' !== get_post_status($post_id)) {
+                continue;
+            }
+
+            if (!$this->is_within_max_age($post_id, $max_age_days)) {
                 continue;
             }
 

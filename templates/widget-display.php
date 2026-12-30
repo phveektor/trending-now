@@ -15,9 +15,11 @@ if (!defined('ABSPATH')) {
 }
 
 $accent_color = sanitize_hex_color((string) get_option('trending_now_accent_color', '#c41e3a')) ?: '#c41e3a';
+$raw_theme    = (string) get_option('trending_now_theme', 'dark');
+$theme        = in_array($raw_theme, ['dark', 'light', 'auto'], true) ? $raw_theme : 'dark';
 $widget_id    = wp_unique_id('tn_');
 ?>
-<div id="<?php echo esc_attr($widget_id); ?>" class="trending-now-container" style="--tn-accent: <?php echo esc_attr($accent_color); ?>;">
+<div id="<?php echo esc_attr($widget_id); ?>" class="trending-now-container tn-theme-<?php echo esc_attr($theme); ?>" style="--tn-accent: <?php echo esc_attr($accent_color); ?>;">
 
     <div class="trending-now-tabs" role="tablist">
         <button type="button" class="trending-now-tab active" data-period="24h" role="tab" aria-selected="true">

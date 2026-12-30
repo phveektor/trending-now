@@ -4,7 +4,7 @@ Tags: trending posts, popular posts, jetpack stats, clicky, google analytics
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,8 @@ Trending Now replaces inaccurate, cache-breaking PHP post-meta view counters wit
 * Instant, accessible 24 Hours / 7 Days tabs (no artificial skeleton delay).
 * Live status badges, diagnostic source test button, and cache purge button in Settings -> Trending Now.
 * Per-source transient caching, 15s stampede lock, 120s error backoff, and 24h stale real-data fallback.
+* Theme presets: Dark (default), Light, and Auto (system preference) via CSS variables.
+* Max Post Age freshness filter (All time, 7, 14, 30, 90, 180, or 365 days) evaluated only on cache refresh.
 * Filters strictly to published blog posts and sums duplicate URL variants.
 * Frontend CSS/JS load only when the widget is active, with deferred JS execution.
 * Clean uninstall removing all plugin options and transients without flushing object cache.
@@ -47,6 +49,10 @@ No. Frontend views perform zero `postmeta` writes. Data is fetched only on cache
 Enter `__CLEAR__` in the field and save. Leaving the field blank preserves the saved value.
 
 == Changelog ==
+
+= 1.3.0 =
+* Added Widget Theme Preset option (`dark` default, `light`, `auto`).
+* Added Max Post Age freshness filter (`0`, `7`, `14`, `30`, `90`, `180`, `365` days) across all analytics sources.
 
 = 1.2.0 =
 * Added admin source toggle cards for Jetpack Stats (default), Clicky, GA4 via Site Kit, and GA4 via MonsterInsights / Service Account JWT.

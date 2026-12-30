@@ -21,6 +21,9 @@ $statuses      = class_exists('Trending_Data') ? Trending_Data::get_source_statu
 $cache_duration = max(60, min(86400, (int) get_option('trending_now_cache_duration', 900)));
 $show_thumbs    = (bool) get_option('trending_now_show_thumbnails', true);
 $accent_color   = sanitize_hex_color((string) get_option('trending_now_accent_color', '#c41e3a')) ?: '#c41e3a';
+$raw_theme      = (string) get_option('trending_now_theme', 'dark');
+$theme          = in_array($raw_theme, ['dark', 'light', 'auto'], true) ? $raw_theme : 'dark';
+$max_post_age   = class_exists('Trending_Data') ? Trending_Data::get_max_post_age() : 0;
 
 $clicky_site_id  = (string) get_option('trending_now_clicky_site_id', '');
 $clicky_has_key  = ((string) get_option('trending_now_clicky_site_key', '')) !== '';
@@ -167,6 +170,10 @@ if ($raw_sa !== '') {
 .tn-textarea:focus {
     border-color: #3b82f6 !important;
     outline: none !important;
+}
+.tn-modern-input option {
+    background: #1e293b;
+    color: #f1f5f9;
 }
 .tn-help {
     margin: 5px 0 0 0;
@@ -341,6 +348,30 @@ input:checked + .tn-slider:before { transform: translateX(20px); }
                 <label class="tn-label" for="tn-cache-duration"><?php esc_html_e('Cache Duration (seconds)', 'trending-now'); ?></label>
                 <input id="tn-cache-duration" type="number" name="trending_now_cache_duration" value="<?php echo esc_attr((string) $cache_duration); ?>" min="60" max="86400" step="60" class="tn-modern-input" style="max-width:200px;" />
                 <p class="tn-help"><?php esc_html_e('How long to cache rankings from the active source (60-86400 seconds).', 'trending-now'); ?></p>
+            </div>
+
+            <div class="tn-field">
+                <label class="tn-label" for="tn-max-post-age"><?php esc_html_e('Max Post Age (Freshness Filter)', 'trending-now'); ?></label>
+                <select id="tn-max-post-age" name="trending_now_max_post_age" class="tn-modern-input" style="max-width:260px;">
+                    <option value="0" <?php selected($max_post_age, 0); ?>><?php esc_html_e('All time (no age limit)', 'trending-now'); ?></option>
+                    <option value="7" <?php selected($max_post_age, 7); ?>><?php esc_html_e('Published in last 7 days', 'trending-now'); ?></option>
+                    <option value="14" <?php selected($max_post_age, 14); ?>><?php esc_html_e('Published in last 14 days', 'trending-now'); ?></option>
+                    <option value="30" <?php selected($max_post_age, 30); ?>><?php esc_html_e('Published in last 30 days', 'trending-now'); ?></option>
+                    <option value="90" <?php selected($max_post_age, 90); ?>><?php esc_html_e('Published in last 90 days', 'trending-now'); ?></option>
+                    <option value="180" <?php selected($max_post_age, 180); ?>><?php esc_html_e('Published in last 180 days', 'trending-now'); ?></option>
+                    <option value="365" <?php selected($max_post_age, 365); ?>><?php esc_html_e('Published in last year', 'trending-now'); ?></option>
+                </select>
+                <p class="tn-help"><?php esc_html_e('Prevents older evergreen articles from dominating trending lists. Evaluated only on cache refresh.', 'trending-now'); ?></p>
+            </div>
+
+            <div class="tn-field">
+                <label class="tn-label" for="tn-theme"><?php esc_html_e('Widget Theme Preset', 'trending-now'); ?></label>
+                <select id="tn-theme" name="trending_now_theme" class="tn-modern-input" style="max-width:260px;">
+                    <option value="dark" <?php selected($theme, 'dark'); ?>><?php esc_html_e('Dark (Default)', 'trending-now'); ?></option>
+                    <option value="light" <?php selected($theme, 'light'); ?>><?php esc_html_e('Light', 'trending-now'); ?></option>
+                    <option value="auto" <?php selected($theme, 'auto'); ?>><?php esc_html_e('Auto (System Preference)', 'trending-now'); ?></option>
+                </select>
+                <p class="tn-help"><?php esc_html_e('Match dark or light site designs using lightweight CSS variables.', 'trending-now'); ?></p>
             </div>
 
             <div class="tn-field tn-toggle-row">

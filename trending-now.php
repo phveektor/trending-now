@@ -3,7 +3,7 @@
  * Plugin Name: Trending Now
  * Plugin URI: https://github.com/phvvektor
  * Description: Displays bot-filtered trending posts powered by Jetpack Stats (default), Clicky, or Google Analytics (Site Kit / MonsterInsights) with admin toggles.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Phveektor
  * Author URI: https://github.com/phvvektor
  * License: GPL-2.0+
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TRENDING_NOW_VERSION', '1.2.0');
+define('TRENDING_NOW_VERSION', '1.3.0');
 define('TRENDING_NOW_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('TRENDING_NOW_PLUGIN_PATH', plugin_dir_path(__FILE__));
 
@@ -53,6 +53,7 @@ foreach ([
     'trending_now_source',
     'trending_now_cache_duration',
     'trending_now_show_thumbnails',
+    'trending_now_max_post_age',
     'trending_now_clicky_site_id',
     'trending_now_clicky_site_key',
     'trending_now_ga4_property_id',
@@ -102,6 +103,18 @@ add_action('admin_init', function (): void {
         'type'              => 'string',
         'sanitize_callback' => static fn($v): string => sanitize_hex_color((string) $v) ?: '#c41e3a',
         'default'           => '#c41e3a',
+    ]);
+
+    register_setting('trending_now_settings', 'trending_now_theme', [
+        'type'              => 'string',
+        'sanitize_callback' => static fn($v): string => in_array((string) $v, ['dark', 'light', 'auto'], true) ? (string) $v : 'dark',
+        'default'           => 'dark',
+    ]);
+
+    register_setting('trending_now_settings', 'trending_now_max_post_age', [
+        'type'              => 'integer',
+        'sanitize_callback' => static fn($v): int => in_array(absint($v), [0, 7, 14, 30, 90, 180, 365], true) ? absint($v) : 0,
+        'default'           => 0,
     ]);
 
     register_setting('trending_now_settings', 'trending_now_clicky_site_id', [

@@ -4,7 +4,7 @@ A lightweight, bot-resistant WordPress widget that displays **Last 24 Hours** an
 
 ![WordPress](https://img.shields.io/badge/WordPress-6.0%2B-21759b?logo=wordpress&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4?logo=php&logoColor=white)
-![Version](https://img.shields.io/badge/Version-1.2.0-0ea5e9)
+![Version](https://img.shields.io/badge/Version-1.3.0-0ea5e9)
 ![License](https://img.shields.io/badge/License-GPL--2.0%2B-22c55e)
 
 ---
@@ -34,7 +34,8 @@ Traditional WordPress view counters increment `postmeta` on every page load—wh
   - Semantic ARIA tabs (`role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected`, `hidden`).
   - Assets load **only** when the widget is active (skipped on feeds/JSON requests), with `defer` + `in_footer` script loading.
   - Thumbnails include explicit `width`/`height`, `loading="lazy"`, and `decoding="async"`.
-  - Customizable accent color and thumbnail visibility.
+  - Customizable accent color, **Dark / Light / Auto** theme preset, and thumbnail visibility.
+  - Optional **Max Post Age** freshness filter (`All time`, `7`, `14`, `30`, `90`, `180`, or `365` days) evaluated only during cache refreshes.
 - **Strict Data Filtering:**
   - Excludes homepages, pages, archives, drafts, and non-post URLs.
   - Strips query strings/fragments, sums duplicate URL variants per post ID, and verifies every post is currently `publish`ed.
@@ -85,7 +86,7 @@ Then activate **Trending Now** under **Plugins** in wp-admin.
    - **GA4 (via Site Kit):** Ready automatically once Site Kit’s Analytics 4 module is connected.
    - **GA4 (via MonsterInsights / Service Account):** Enter your numeric **GA4 Property ID** (e.g. `123456789`) and paste a Google Cloud **Service Account JSON** granted **Viewer** access to that GA4 property. *(MonsterInsights routes its own reports through a private OAuth proxy and does not expose a Google read token to third-party plugins.)*
 3. Click **Test Selected Source Live** to confirm real `24h` and `7d` post data before saving.
-4. Configure **Cache Duration** (`60–86400` seconds, default `900`), **Show post thumbnails**, and **Accent Color**.
+4. Configure **Cache Duration** (`60–86400` seconds, default `900`), **Max Post Age**, **Widget Theme Preset** (`Dark`, `Light`, or `Auto`), **Show post thumbnails**, and **Accent Color**.
 5. Click **Save Settings**.
 6. Add the **Trending Now** widget via **Appearance → Widgets** (set Title and Number of posts: `1–20`).
 
@@ -132,6 +133,8 @@ trending-now/
 | `trending_now_cache_duration` | `900` | Clamped integer (`60–86400` seconds) |
 | `trending_now_show_thumbnails` | `true` | Boolean |
 | `trending_now_accent_color` | `#c41e3a` | Validated hex color |
+| `trending_now_theme` | `dark` | Allowlisted: `dark`, `light`, `auto` |
+| `trending_now_max_post_age` | `0` | Allowlisted days: `0` (all time), `7`, `14`, `30`, `90`, `180`, `365` |
 | `trending_now_clicky_site_id` | `""` | Numeric override ID |
 | `trending_now_clicky_site_key` | `""` | `autoload=false`, `show_in_rest=false` |
 | `trending_now_ga4_property_id` | `""` | Numeric GA4 Property ID |
@@ -158,6 +161,10 @@ For each `{source}` in `jetpack`, `clicky`, `ga4_sitekit`, `ga4_monsterinsights`
 ---
 
 ## Changelog
+
+### 1.3.0
+- Added **Widget Theme Preset** option (`dark` default, `light`, `auto` following `prefers-color-scheme`) powered by lightweight CSS variables.
+- Added **Max Post Age** freshness filter (`0`, `7`, `14`, `30`, `90`, `180`, `365` days), evaluated once on cache refresh across all sources.
 
 ### 1.2.0
 - Added pluggable analytics source architecture with admin toggle cards: Jetpack Stats (default), Clicky Analytics, GA4 via Site Kit, and GA4 via MonsterInsights / Service Account JWT.

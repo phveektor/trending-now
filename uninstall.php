@@ -18,6 +18,8 @@ foreach ([
     'trending_now_cache_duration',
     'trending_now_show_thumbnails',
     'trending_now_accent_color',
+    'trending_now_theme',
+    'trending_now_max_post_age',
     'trending_now_clicky_site_id',
     'trending_now_clicky_site_key',
     'trending_now_ga4_property_id',
